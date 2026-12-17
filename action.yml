@@ -1,0 +1,25 @@
+name: promptlint
+description: Check LLM prompt files and templates for mistakes, with annotations on the pull request.
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  path:
+    description: Files or folders to check, separated by spaces
+    required: false
+    default: prompts
+  args:
+    description: Extra options, for example --strict --max-tokens 4000
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PROMPTLINT_PATH: ${{ inputs.path }}
+        PROMPTLINT_ARGS: ${{ inputs.args }}
+      run: |
+        # Word splitting is intended here: both inputs may hold several values.
+        # shellcheck disable=SC2086
+        ruby "$GITHUB_ACTION_PATH/bin/promptlint" --format github $PROMPTLINT_ARGS -- $PROMPTLINT_PATH
